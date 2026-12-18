@@ -37,7 +37,7 @@ final class HitCounter
 
     private function validateKey(string $key): void
     {
-        if ($key === '' || str_contains($key, ' ')) {
+        if (!preg_match('/^[a-zA-Z0-9:_-]+$/', $key)) {
             throw new InvalidKeyException("Invalid key: {$key}");
         }
     }
