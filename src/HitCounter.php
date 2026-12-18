@@ -12,11 +12,15 @@ final class HitCounter
     {
     }
 
-    public function increment(string $key): int
+    public function increment(string $key, int $amount = 1): int
     {
         $this->validateKey($key);
 
-        return (int) $this->redis->incr($key);
+        if ($amount < 1) {
+            throw new \InvalidArgumentException('amount must be positive');
+        }
+
+        return (int) $this->redis->incrby($key, $amount);
     }
 
     public function get(string $key): int
