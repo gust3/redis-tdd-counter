@@ -65,4 +65,16 @@ final class HitCounterTest extends TestCase
         $this->expectException(InvalidKeyException::class);
         $this->counter->increment('page home');
     }
+
+    public function testIncrementByAmount(): void
+    {
+        $result = $this->counter->increment('page:home', 5);
+        $this->assertSame(5, $result);
+    }
+
+    public function testIncrementByNegativeAmountRaisesException(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->counter->increment('page:home', -1);
+    }
 }
