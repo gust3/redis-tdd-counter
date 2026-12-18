@@ -1,0 +1,44 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App;
+
+use Predis\Client;
+
+final class HitCounter
+{
+    public function __construct(private Client $redis)
+    {
+    }
+
+    public function increment(string $key): int
+    {
+        $this->validateKey($key);
+
+        return (int) $this->redis->incr($key);
+    }
+
+    public function get(string $key): int
+    {
+        $this->validateKey($key);
+
+        $value = $this->redis->get($key);
+
+        return $value !== null ? (int) $value : 0;
+    }
+
+    public function reset(string $key): void
+    {
+        $this->validateKey($key);
+
+        $this->redis->del($key);
+    }
+
+    private function validateKey(string $key): void
+    {
+        if ($key === '' || str_contains($key, ' ')) {
+            throw new InvalidKeyException("Invalid key: {$key}");
+        }
+    }
+}
